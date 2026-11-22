@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+    --color-primary: #3b5bdb;
+    --color-primary-hover: #364fc7;
+    /* Footer menggunakan biru gelap keunguan seperti referensi */
+    --color-footer-bg: #aa3333;
+}
+
+@layer components {
+    /* --- Header & Navigasi --- */
+    .header-styled {
+        @apply bg-black border-b border-gray-800;
+    }
+
+    .nav-link {
+        @apply text-gray-300 hover:text-white transition-colors duration-300;
+    }
+
+    .search-input {
+        @apply bg-black border border-gray-600 rounded-full px-4 py-1.5 text-sm text-white focus:outline-none focus:border-white transition-colors duration-300;
+    }
+
+    /* --- Hero Section --- */
+    .hero-overlay {
+        @apply absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent;
+    }
+
+    /* --- Komponen Card (Anime, Manga, Drama) --- */
+    .card-group {
+        @apply flex flex-col gap-3 cursor-pointer;
+    }
+
+    .card-container {
+        @apply overflow-hidden rounded-lg border border-gray-800 bg-gray-900 shadow-md;
+    }
+
+    .card-img {
+        @apply w-full h-auto aspect-[2/3] object-cover group-hover:scale-105 transition-transform duration-500 ease-out;
+    }
+
+    .card-title {
+        @apply font-semibold text-base leading-tight transition-colors duration-300 line-clamp-1 mt-1;
+    }
+
+    .card-anime:hover .card-title { @apply text-pink-400; }
+    .card-manga:hover .card-title { @apply text-yellow-400; }
+    .card-drama:hover .card-title { @apply text-teal-400; }
+
+    /* --- Komponen Form & Contact (Disejajarkan dengan Tema Atas - Dark) --- */
+    .contact-section {
+        /* Mengubah bg menjadi hitam agar menyatu dengan section atas */
+        @apply bg-black flex flex-col items-center justify-center pt-24 pb-20 px-6 border-t border-gray-800;
+    }
+
+    .contact-heading {
+        /* Warna teks judul menjadi biru redup/abu-abu terang menyesuaikan bg hitam */
+        @apply text-white font-bold mb-3 tracking-tight text-3xl;
+    }
+
+    .contact-subheading {
+        /* Warna teks subjudul menjadi abu-abu kebiruan terang */
+        @apply text-white font-medium;
+    }
+
+    .form-card {
+        /* Card tetap putih agar kontras, dengan border tipis transparan */
+        @apply bg-white p-8 md:p-10 rounded-2xl shadow-xl border border-white/10 w-full max-w-md;
+    }
+
+    .form-label {
+        /* Label teks di dalam form tetap gelap karena latar formnya putih */
+        @apply text-sm font-semibold text-[#1e3a5f] mb-1.5 block;
+    }
+
+    .form-input {
+        /* Input dengan border yang selaras dan warna teks gelap */
+        @apply w-full border border-gray-200 rounded-lg px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition-all placeholder:text-gray-400;
+    }
+
+    .btn-primary {
+        @apply w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-semibold py-3.5 rounded-lg shadow-sm transition-colors duration-300;
+    }
+
+    .form-alert {
+        @apply text-sm text-[#1e3a5f] mt-4 text-center;
+    }
+
+    /* --- Footer --- */
+    .footer-styled {
+        @apply bg-[var(--color-footer-bg)] text-white text-center py-8;
+    }
+}
