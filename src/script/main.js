@@ -205,6 +205,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // ==========================================
+// CEK STATUS SESI LOGIN USER
+// ==========================================
+function checkAuthStatus() {
+    const token = localStorage.getItem('flipplay_token');
+    const userStr = localStorage.getItem('flipplay_user');
+    const navAuthBtn = document.getElementById('nav-auth-btn');
+
+    if (token && userStr && navAuthBtn) {
+        const user = JSON.parse(userStr);
+        navAuthBtn.textContent = `Hai, ${user.username} (Keluar)`;
+        navAuthBtn.href = '#';
+        navAuthBtn.classList.replace('bg-[var(--color-primary)]', 'bg-gray-800');
+
+        navAuthBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('flipplay_token');
+            localStorage.removeItem('flipplay_user');
+            window.location.reload();
+        });
+    }
+}
+
+checkAuthStatus();
     // Eksekusi Awal
     fetchAllData();
 });
