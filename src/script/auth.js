@@ -1,29 +1,55 @@
-document.addEventListener('DOMContentLoaded', () => {
+// ==========================================
+// KONFIGURASI GLOBAL API FLIPPLAY
+// ==========================================
 const API_CONFIG = {
     BASE_URL: 'http://127.0.0.1:8000/api',
     ENDPOINTS: {
         LOGIN: '/auth/login',
-        REGISTER: '/auth/register'
+        REGISTER: '/auth/register',
+        LOGOUT: '/auth/logout',
+        ME: '/auth/me'
     }
 };
 
-    // Elemen DOM
+// Fungsi Global Logout (Bisa dipanggil dari index.html maupun studio.html)
+async function logoutFlipPlay() {
+    const token = localStorage.getItem('flipplay_token');
+    if (token) {
+        try {
+            await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.LOGOUT}`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/json'
+                }
+            });
+        } catch (err) {
+            console.warn('Gagal menghubungi endpoint logout, membersihkan sesi lokal...', err);
+        }
+    }
+    localStorage.removeItem('flipplay_token');
+    localStorage.removeItem('flipplay_user');
+    window.location.href = 'index.html';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
     const tabLogin = document.getElementById('tab-login');
     const tabRegister = document.getElementById('tab-register');
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
     const authAlert = document.getElementById('auth-alert');
 
-    // ==========================================
-    // 1. LOGIKA PERPINDAHAN TAB (LOGIN / REGISTER)
-    // ==========================================
+    if (!loginForm || !registerForm) return;
+
     function switchTab(mode) {
         hideAlert();
         if (mode === 'login') {
-            tabLogin.classList.add('bg-[var(--color-primary)]', 'text-white');
+            tabLogin.style.backgroundColor = '#dc2626';
+            tabLogin.classList.add('text-white');
             tabLogin.classList.remove('text-gray-400');
 
-            tabRegister.classList.remove('bg-[var(--color-primary)]', 'text-white');
+            tabRegister.style.backgroundColor = 'transparent';
+            tabRegister.classList.remove('text-white');
             tabRegister.classList.add('text-gray-400');
 
             loginForm.classList.remove('hidden');
@@ -31,10 +57,12 @@ const API_CONFIG = {
             registerForm.classList.add('hidden');
             registerForm.classList.remove('flex');
         } else {
-            tabRegister.classList.add('bg-[var(--color-primary)]', 'text-white');
+            tabRegister.style.backgroundColor = '#dc2626';
+            tabRegister.classList.add('text-white');
             tabRegister.classList.remove('text-gray-400');
 
-            tabLogin.classList.remove('bg-[var(--color-primary)]', 'text-white');
+            tabLogin.style.backgroundColor = 'transparent';
+            tabLogin.classList.remove('text-white');
             tabLogin.classList.add('text-gray-400');
 
             registerForm.classList.remove('hidden');
@@ -47,61 +75,7 @@ const API_CONFIG = {
     tabLogin.addEventListener('click', () => switchTab('login'));
     tabRegister.addEventListener('click', () => switchTab('register'));
 
-    // ==========================================
-    // 2. FUNGSI SERVICE API UNTUK BACKEND
-    // ==========================================
-
-    /**
-     * Mengirim kredensial Login ke Backend
-     * @param {Object} credentials - { email, password }
-     */
-    async function loginUserToBackend(credentials) {
-        const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.LOGIN}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify(credentials)
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || 'Email atau kata sandi salah.');
-        }
-
-        return data; // Ekspektasi return dari backend: { token: "...", user: { id, username, email } }
-    }
-
-    /**
-     * Mengirim data pendaftaran user baru ke Backend
-     * @param {Object} userData - { username, email, password }
-     */
-    async function registerUserToBackend(userData) {
-        const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.REGISTER}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify(userData)
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || 'Gagal mendaftarkan akun. Silakan coba lagi.');
-        }
-
-        return data;
-    }
-
-    // ==========================================
-    // 3. EVENT HANDLER SUBMIT FORM
-    // ==========================================
-
-    // Handler Form Login
+    // Login -> POST /api/auth/login
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         hideAlert();
@@ -113,23 +87,25 @@ const API_CONFIG = {
         setButtonLoading(submitBtn, true, 'Memproses...');
 
         try {
-            // Panggil fungsi koneksi backend
-            const result = await loginUserToBackend({ email, password });
+            const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.LOGIN}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ email, password })
+            });
 
-            // Simpan token & data user ke localStorage untuk sesi login
-            if (result.token) {
-                localStorage.setItem('flipplay_token', result.token);
-            }
-            if (result.user) {
-                localStorage.setItem('flipplay_user', JSON.stringify(result.user));
-            }
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Email atau kata sandi salah.');
 
-            showAlert('Login berhasil! Mengalihkan ke beranda...', 'success');
+            localStorage.setItem('flipplay_token', result.token);
+            localStorage.setItem('flipplay_user', JSON.stringify(result.user));
 
+            showAlert(`Login berhasil sebagai ${result.user.role}! Mengalihkan...`, 'success');
             setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 1000);
-
+                window.location.href = result.user.role === 'creator' ? 'studio.html' : 'index.html';
+            }, 900);
         } catch (error) {
             showAlert(error.message, 'error');
         } finally {
@@ -137,7 +113,7 @@ const API_CONFIG = {
         }
     });
 
-    // Handler Form Register
+    // Register -> POST /api/auth/register
     registerForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         hideAlert();
@@ -148,7 +124,6 @@ const API_CONFIG = {
         const confirmPassword = document.getElementById('reg-confirm-password').value;
         const submitBtn = document.getElementById('btn-register-submit');
 
-        // Validasi kecocokan password di sisi client
         if (password !== confirmPassword) {
             showAlert('Konfirmasi kata sandi tidak cocok!', 'error');
             return;
@@ -157,18 +132,27 @@ const API_CONFIG = {
         setButtonLoading(submitBtn, true, 'Mendaftarkan...');
 
         try {
-            // Panggil fungsi koneksi backend
-            await registerUserToBackend({ username, email, password });
+            const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.REGISTER}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ username, email, password })
+            });
+
+            const result = await response.json();
+            if (!response.ok) {
+                const firstError = result.errors ? Object.values(result.errors)[0][0] : result.message;
+                throw new Error(firstError || 'Gagal mendaftarkan akun.');
+            }
 
             showAlert('Pendaftaran berhasil! Silakan masuk dengan akun baru Anda.', 'success');
             registerForm.reset();
-
-            // Otomatis arahkan ke tab Login setelah 1.5 detik
             setTimeout(() => {
                 switchTab('login');
                 document.getElementById('login-email').value = email;
-            }, 1500);
-
+            }, 1200);
         } catch (error) {
             showAlert(error.message, 'error');
         } finally {
@@ -176,17 +160,17 @@ const API_CONFIG = {
         }
     });
 
-    // ==========================================
-    // 4. HELPER UI (ALERT & LOADING STATE)
-    // ==========================================
     function showAlert(message, type = 'error') {
         authAlert.textContent = message;
-        authAlert.classList.remove('hidden', 'bg-red-900/30', 'border-red-500/50', 'text-red-400', 'bg-green-900/30', 'border-green-500/50', 'text-green-400');
-
+        authAlert.classList.remove('hidden');
         if (type === 'success') {
-            authAlert.classList.add('bg-green-900/30', 'border-green-500/50', 'text-green-400');
+            authAlert.style.backgroundColor = 'rgba(20, 83, 45, 0.4)';
+            authAlert.style.borderColor = '#22c55e';
+            authAlert.style.color = '#86efac';
         } else {
-            authAlert.classList.add('bg-red-900/30', 'border-red-500/50', 'text-red-400');
+            authAlert.style.backgroundColor = 'rgba(127, 29, 29, 0.4)';
+            authAlert.style.borderColor = '#ef4444';
+            authAlert.style.color = '#fca5a5';
         }
     }
 
@@ -197,7 +181,7 @@ const API_CONFIG = {
     function setButtonLoading(button, isLoading, text) {
         button.disabled = isLoading;
         button.innerHTML = isLoading
-            ? `<span class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span><span>${text}</span>`
+            ? `<span class="w-4 h-4 border-2 border-gray-300 border-t-white rounded-full animate-spin"></span><span>${text}</span>`
             : `<span>${text}</span>`;
     }
 });

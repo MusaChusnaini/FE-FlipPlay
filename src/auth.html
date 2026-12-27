@@ -6,90 +6,95 @@
     <title>Masuk & Daftar - FlipPlay</title>
     <link rel="stylesheet" href="./output.css">
 </head>
-<body class="bg-black text-white antialiased font-sans min-h-screen flex flex-col justify-between">
+<body class="bg-black text-white antialiased font-sans flex flex-col justify-between" style="min-height: 100vh;">
 
-    <!-- HEADER MINIMALIS -->
-    <header class="header-styled flex justify-between items-center py-4 px-6 md:px-12 border-b border-gray-800/60">
-        <a href="index.html" class="text-xl font-bold tracking-widest uppercase hover:opacity-80 transition">
-            FlipPlay
-        </a>
-        <a href="index.html" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2">
-            &larr; Kembali ke Beranda
-        </a>
+    <!-- HEADER -->
+    <header class="header-styled flex justify-between items-center py-4 px-6 md:px-12 sticky top-0 z-50">
+        <a href="index.html" class="text-xl font-bold tracking-widest uppercase hover:opacity-80 transition">FlipPlay</a>
+        <a href="index.html" class="nav-link text-sm">&larr; Kembali ke Beranda</a>
     </header>
 
-    <!-- MAIN AUTH CONTAINER -->
+    <!-- MAIN AUTH -->
     <main class="flex-grow flex items-center justify-center px-4 py-12">
-        <div class="w-full max-w-md bg-gray-900/60 border border-gray-800 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-sm">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 md:p-8 shadow-lg w-full" style="max-width: 440px;">
 
             <!-- TAB SWITCHER -->
-            <div class="grid grid-cols-2 gap-2 p-1 bg-black/60 rounded-xl border border-gray-800 mb-8">
-                <button id="tab-login" type="button" class="py-2.5 text-sm font-semibold rounded-lg bg-[var(--color-primary)] text-white transition">
+            <div class="flex gap-2 p-1 bg-black rounded-lg border border-gray-800 mb-6">
+                <button id="tab-login" type="button" style="background-color: #dc2626;" class="w-1/2 py-2 text-sm font-semibold rounded-md text-white transition cursor-pointer">
                     Masuk
                 </button>
-                <button id="tab-register" type="button" class="py-2.5 text-sm font-semibold rounded-lg text-gray-400 hover:text-white transition">
+                <button id="tab-register" type="button" style="background-color: transparent;" class="w-1/2 py-2 text-sm font-semibold rounded-md text-gray-400 hover:text-white transition cursor-pointer">
                     Daftar
                 </button>
             </div>
 
-            <!-- ALERT / NOTIFIKASI ERROR & SUKSES -->
-            <div id="auth-alert" class="hidden mb-6 p-3.5 rounded-lg text-sm font-medium border"></div>
+            <!-- ALERT -->
+            <div id="auth-alert" class="hidden mb-5 p-3 rounded-lg text-sm font-medium border"></div>
 
             <!-- FORM LOGIN -->
             <form id="login-form" class="flex flex-col gap-5">
-                <div class="text-center mb-2">
-                    <h1 class="text-2xl font-bold">Selamat Datang Kembali</h1>
-                    <p class="text-gray-400 text-sm mt-1">Masuk untuk melanjutkan daftar tontonanmu.</p>
+                <div class="text-center mb-1">
+                    <h1 class="text-2xl font-bold text-white">Selamat Datang Kembali</h1>
+                    <p class="text-gray-400 text-sm mt-1">Masuk untuk mengelola daftar tontonanmu.</p>
                 </div>
 
                 <div>
-                    <label for="login-email" class="form-label block mb-1.5 text-sm text-gray-300">Alamat Email</label>
-                    <input type="email" id="login-email" name="email" placeholder="nama@email.com" class="form-input w-full" required>
+                    <label for="login-email" class="block text-sm font-semibold text-gray-300 mb-1">Alamat Email</label>
+                    <input type="email" id="login-email" placeholder="nama@email.com"
+                           class="w-full bg-black border border-gray-700 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-white transition" required>
                 </div>
 
                 <div>
-                    <div class="flex justify-between items-center mb-1.5">
-                        <label for="login-password" class="form-label text-sm text-gray-300">Kata Sandi</label>
-                        <a href="#" class="text-xs text-gray-400 hover:text-white transition">Lupa kata sandi?</a>
-                    </div>
-                    <input type="password" id="login-password" name="password" placeholder="••••••••" class="form-input w-full" required>
+                    <label for="login-password" class="block text-sm font-semibold text-gray-300 mb-1">Kata Sandi</label>
+                    <input type="password" id="login-password" placeholder="••••••••"
+                           class="w-full bg-black border border-gray-700 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-white transition" required>
                 </div>
 
-                <button type="submit" id="btn-login-submit" class="btn-primary w-full mt-2 py-3 font-semibold flex justify-center items-center gap-2">
-                    <span>Masuk Sekarang</span>
-                </button>
+                <div class="mt-2">
+                    <button type="submit" id="btn-login-submit" style="background-color: #dc2626;"
+                            class="w-full py-3 rounded-lg text-white font-semibold text-sm hover:opacity-90 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Masuk Sekarang</span>
+                    </button>
+                </div>
             </form>
 
-            <!-- FORM REGISTER (Tersembunyi secara default) -->
-            <form id="register-form" class="hidden flex-col gap-5">
-                <div class="text-center mb-2">
-                    <h1 class="text-2xl font-bold">Buat Akun Baru</h1>
+            <!-- FORM REGISTER -->
+            <form id="register-form" class="hidden flex-col gap-4">
+                <div class="text-center mb-1">
+                    <h1 class="text-2xl font-bold text-white">Buat Akun Baru</h1>
                     <p class="text-gray-400 text-sm mt-1">Gabung FlipPlay dan simpan anime favoritmu.</p>
                 </div>
 
                 <div>
-                    <label for="reg-username" class="form-label block mb-1.5 text-sm text-gray-300">Username</label>
-                    <input type="text" id="reg-username" name="username" placeholder="bocchi_fans" class="form-input w-full" required>
+                    <label for="reg-username" class="block text-sm font-semibold text-gray-300 mb-1">Username</label>
+                    <input type="text" id="reg-username" placeholder="bocchi_fans"
+                           class="w-full bg-black border border-gray-700 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-white transition" required>
                 </div>
 
                 <div>
-                    <label for="reg-email" class="form-label block mb-1.5 text-sm text-gray-300">Alamat Email</label>
-                    <input type="email" id="reg-email" name="email" placeholder="nama@email.com" class="form-input w-full" required>
+                    <label for="reg-email" class="block text-sm font-semibold text-gray-300 mb-1">Alamat Email</label>
+                    <input type="email" id="reg-email" placeholder="nama@email.com"
+                           class="w-full bg-black border border-gray-700 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-white transition" required>
                 </div>
 
                 <div>
-                    <label for="reg-password" class="form-label block mb-1.5 text-sm text-gray-300">Kata Sandi</label>
-                    <input type="password" id="reg-password" name="password" placeholder="Minimal 8 karakter" minlength="8" class="form-input w-full" required>
+                    <label for="reg-password" class="block text-sm font-semibold text-gray-300 mb-1">Kata Sandi</label>
+                    <input type="password" id="reg-password" placeholder="Minimal 8 karakter" minlength="8"
+                           class="w-full bg-black border border-gray-700 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-white transition" required>
                 </div>
 
                 <div>
-                    <label for="reg-confirm-password" class="form-label block mb-1.5 text-sm text-gray-300">Konfirmasi Kata Sandi</label>
-                    <input type="password" id="reg-confirm-password" name="confirm_password" placeholder="Ulangi kata sandi" minlength="8" class="form-input w-full" required>
+                    <label for="reg-confirm-password" class="block text-sm font-semibold text-gray-300 mb-1">Konfirmasi Kata Sandi</label>
+                    <input type="password" id="reg-confirm-password" placeholder="Ulangi kata sandi" minlength="8"
+                           class="w-full bg-black border border-gray-700 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-white transition" required>
                 </div>
 
-                <button type="submit" id="btn-register-submit" class="btn-primary w-full mt-2 py-3 font-semibold flex justify-center items-center gap-2">
-                    <span>Daftar Akun</span>
-                </button>
+                <div class="mt-2">
+                    <button type="submit" id="btn-register-submit" style="background-color: #dc2626;"
+                            class="w-full py-3 rounded-lg text-white font-semibold text-sm hover:opacity-90 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Daftar Akun</span>
+                    </button>
+                </div>
             </form>
 
         </div>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio - FlipPlay</title>
+    <link rel="stylesheet" href="./output.css">
+</head>
+<body class="bg-black text-white antialiased font-sans flex flex-col justify-between" style="min-height: 100vh;">
+
+    <!-- HEADER -->
+    <header class="header-styled flex justify-between items-center py-4 px-6 md:px-12 sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <a href="index.html" class="text-xl font-bold tracking-widest uppercase hover:opacity-80 transition">FlipPlay</a>
+            <span style="background-color: #dc2626;" class="px-3 py-1 text-xs font-semibold rounded-full text-white">
+                Creator Studio
+            </span>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="index.html" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-sm font-medium transition">
+                &larr; Kembali ke Beranda
+            </a>
+            <button onclick="logoutFlipPlay()" style="background-color: #dc2626;" class="px-4 py-2 rounded-lg text-white text-sm font-semibold hover:opacity-90 transition cursor-pointer">
+                Keluar
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow py-10 px-6 md:px-12 w-full mx-auto" style="max-width: 1200px;">
+        <div class="grid grid-cols-1 gap-8" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+
+            <!-- FORM TAMBAH KONTEN + UPLOAD THUMBNAIL -->
+            <section class="bg-gray-900 border border-gray-800 rounded-2xl p-6" style="height: fit-content;">
+                <h1 class="text-xl font-bold mb-1">Upload Konten Baru</h1>
+                <p class="text-gray-400 text-sm mb-6">Khusus akun dengan role <span class="text-white font-semibold">creator</span>.</p>
+
+                <div id="studio-alert" class="hidden mb-4 p-3 rounded-lg text-sm font-medium border"></div>
+
+                <form id="create-media-form" class="flex flex-col gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-1">Judul Media *</label>
+                        <input type="text" name="title" placeholder="Contoh: Frieren: Beyond Journey's End"
+                               class="w-full bg-black border border-gray-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white" required>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-1">Kategori *</label>
+                            <select name="type" class="w-full bg-black border border-gray-700 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-white" required>
+                                <option value="anime">Anime</option>
+                                <option value="manga">Manga</option>
+                                <option value="drama">Drama</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-1">Total Episode/Ch</label>
+                            <input type="number" name="total_episodes" value="12" min="1"
+                                   class="w-full bg-black border border-gray-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-1">Genre *</label>
+                            <input type="text" name="genre" placeholder="Fantasy, Drama"
+                                   class="w-full bg-black border border-gray-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-1">Rating (0 - 10)</label>
+                            <input type="number" name="rating" step="0.1" min="0" max="10" value="8.5"
+                                   class="w-full bg-black border border-gray-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-1">Upload Thumbnail (JPG/PNG/WEBP, Max 10MB)</label>
+                        <input type="file" name="thumbnail" accept="image/jpeg,image/png,image/webp"
+                               class="w-full bg-black border border-gray-700 rounded-lg p-2 text-sm text-gray-300 cursor-pointer">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-300 mb-1">Sinopsis</label>
+                        <textarea name="synopsis" rows="3" placeholder="Deskripsi singkat cerita..."
+                                  class="w-full bg-black border border-gray-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-white"></textarea>
+                    </div>
+
+                    <button type="submit" id="btn-submit-media" style="background-color: #dc2626;"
+                            class="w-full py-3 rounded-lg text-white text-sm font-semibold hover:opacity-90 transition mt-2 cursor-pointer">
+                        Publikasikan Konten
+                    </button>
+                </form>
+            </section>
+
+            <!-- DAFTAR KONTEN DI DATABASE LARAVEL -->
+            <section>
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold">Katalog Database FlipPlay</h2>
+                    <p class="text-gray-400 text-sm">Data real-time dari server Laravel Anda</p>
+                </div>
+
+                <div id="studio-media-list" class="grid grid-cols-2 sm:grid-cols-3 gap-5">
+                    <!-- Diisi otomatis oleh script/studio.js -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer-styled mt-12">
+        <p class="text-[15px] font-medium tracking-wide">&copy; 2026 FlipPlay - Hak Cipta Dilindungi.</p>
+    </footer>
+
+    <script src="script/auth.js"></script>
+    <script src="script/studio.js"></script>
+</body>
+</html>
